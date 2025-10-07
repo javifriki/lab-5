@@ -23,13 +23,20 @@ public final class GetAverageGradeUseCase {
         // Call the API to get usernames of all your team members
         float sum = 0;
         int count = 0;
-        // TODO Task 3b: Go to the MongoGradeDataBase class and implement getMyTeam.
         final Team team = gradeDataBase.getMyTeam();
         // Call the API to get all the grades for the course for all your team members
-        final String[] teamMembers = team.getMembers();
+        for (String username : team.getMembers()) {
+            final Grade[] grades = gradeDataBase.getGrades(username);
+            if (grades == null) {
+                continue;
+            }
 
-        for (String member : teamMembers) {
-            sum += gradeDataBase.getGrade(member, course).getGrade();
+            for (Grade grade : grades) {
+                if (grade != null && course.equals(grade.getCourse())) {
+                    sum += grade.getGrade();
+                    count++;
+                }
+            }
         }
 
         if (count == 0) {
