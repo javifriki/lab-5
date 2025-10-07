@@ -264,10 +264,32 @@ public class MongoGradeDataBase implements GradeDataBase {
         final Response response;
         final JSONObject responseBody;
 
+        try {
+            response = client.newCall(request).execute();
+            responseBody = new JSONObject(response.body().string());
+
+            if (responseBody.getInt(STATUS_CODE) == SUCCESS_CODE) {
+                final JSONArray teamMembers = responseBody.getJSONObject("team").getJSONArray("members");
+                final String teamName = responseBody.getJSONObject("team").getString("name");
+
+                String[] finalTeamMembers = new String[teamMembers.length()];
+                for (int i = 0; i < teamMembers.length(); i++) {
+                    finalTeamMembers[i] = teamMembers.getString(i);
+                }
+
+                return new Team(teamName, finalTeamMembers);
+
+            } else {
+                throw new RuntimeException(responseBody.getString(MESSAGE));
+            }
+
+        } catch (IOException | JSONException event) {
+            throw new RuntimeException(event);
+        }
+
         // TODO Task 3b: Implement the logic to get the team information
         // HINT 1: Look at the formTeam method to get an idea on how to parse the response
         // HINT 2: You may find it useful to just initially print the contents of the JSON
         //         then work on the details of how to parse it.
-        return null;
     }
 }
